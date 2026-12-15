@@ -7,6 +7,11 @@ function allowRequest(ip) {
   const now = Date.now();
   const current = requestBuckets.get(ip);
   if (!current || now - current.startedAt >= WINDOW_MS) {
+    if (requestBuckets.size > 5000) {
+      for (const [key, bucket] of requestBuckets) {
+        if (now - bucket.startedAt >= WINDOW_MS) requestBuckets.delete(key);
+      }
+    }
     requestBuckets.set(ip, { startedAt: now, count: 1 });
     return true;
   }
@@ -54,7 +59,7 @@ export default async function handler(req, res) {
         headers: { "Content-Type": "application/json" },
         signal: AbortSignal.timeout(25_000),
         body: JSON.stringify({
-          systemInstruction: req.body?.systemInstruction,
+          systemInstruction: { parts: [{ text: "You are Kurdish AI Assistant ULTRA MAX. Always answer clearly in Sorani Kurdish unless the user requests another language. Be honest, safe, and never invent live data." }] },
           contents: normalized,
           generationConfig: { temperature: 0.7, maxOutputTokens: 2048 }
         })
