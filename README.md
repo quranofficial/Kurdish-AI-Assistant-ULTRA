@@ -2,33 +2,34 @@
 
 > یاریدەدەری زیرەکی دەستکردی کوردیی سۆرانی بۆ Android
 
-## ئامانج
-ئەپێکی Android ـی پیشەیی بە Kotlin و Jetpack Compose، بە پشتیوانی زمانی کوردیی سۆرانی، دەنگ، بینین، یارمەتیی مۆبایل و ٤٨ مۆدیولی جیاواز.
+## دۆخی ئێستا
+- بنەمای Android/Kotlin و ڕووکاری ULTRA MAX.
+- گفتوگۆی سۆرانی کە لە ڕێگەی Backend ـەوە بە Gemini دەگات.
+- TTS بە موتورەکەی Android؛ پشتیوانی دەنگی کوردی بە موتور و داتای دامەزراوی ئامێرەکەوە پەیوەستە.
+- ناسینەوەی دەنگ بە Android Speech Recognizer، ئەگەر لە ئامێرەکەدا بەردەست بێت.
+- لیستی ٤٨ مۆدیول؛ ئەوانەی هێشتا نەنووسراون بە ڕاستی وەک تەواوبوو نیشان نادرێن.
 
-## دۆخی پەرەپێدان
-ئەم repository ـە بنەمای سەرەتایی پرۆژەکەیە. هەر مۆدیولێک تا کاتێک API، مۆڵەت، پەسەندکردن و تاقیکردنەوەی پێویستی تەواو نەبێت، بە تایبەتمەندیی تەواو و چالاک ناژمێردرێت.
+## Gemini Backend (Vercel)
+1. ئەم repository ـە لە Vercel وەک Project پەیوەست و Deploy بکە.
+2. لە Project Settings → Environment Variables، GEMINI_API_KEY دابنێ.
+3. Deploy ـی نوێ بکە.
+4. لە ئەپەکە → ڕێکخستن، URL ـی وەک https://YOUR-PROJECT.vercel.app/api/chat دابنێ.
+5. API key ـی ڕاستەقینە هەرگیز لە GitHub، APK یان کۆدی Android مەخە.
 
-## تەکنەلۆژیا
-- Android / Kotlin
-- Jetpack Compose + Material 3
-- MVVM و پێکهاتەی مۆدیولار
-- Backend ـی پارێزراو بۆ API keys و AI providers
-- GitHub Actions بۆ build و CI
+فایلی api/chat.js داواکارییەکان بۆ Gemini API دەگوازێتەوە و کلیلەکە تەنها لە Vercel environment دەخوێنێتەوە. هەڵەکانی rate limit و upstream بە شێوەیەکی پارێزراو ڕاپۆرت دەکرێن. پێش بەکارهێنانی گشتی، زیادکردنی authentication و rate limiting ـی بەردەوام (وەک Supabase Auth و rate-limit store) پێویستە؛ endpoint ـی ئێستا بۆ تاقیکردنەوەی بنەڕەتییە و نابێت بەبێ ئەو پاراستنانە بۆ هەمووان بکرێتەوە.
 
-## دەستپێکردن
-1. Android Studio ـی نوێ دابگرە.
-2. ئەم repository ـە clone بکە.
-3. پڕۆژەکە لە Android Studio بکەرەوە.
-4. Gradle Sync و پاشان Run بکە.
+## TTS و دەنگ
+TTS لە Android TextToSpeech بەکاردێت و هەوڵ دەدات زمانی ckb-IQ بەکاربهێنێت؛ ئەگەر موتورەکە پشتیوانی نەکات، دەچێتە سەر دەنگی عەرەبی. ئەمە واتە دەنگی ڕەسەنی سۆرانی لە هەموو مۆبایلێکدا مسۆگەر نییە. ناسینەوەی دەنگیش پێویستی بە مۆڵەتی مایکڕۆفۆن و خزمەتگوزاریی ناسینەوەی دەنگ هەیە.
 
-## پاراستنی نهێنی
-هیچ API key، password، token یان service-role key مەخە ناو APK یان Git. هەموو نهێنییەکان دەبێت لە backend ـدا بمێننەوە و لە GitHub Actions Secrets/Environment ـەکان بەکاربهێنرێن.
+## Build
+GitHub Actions لە .github/workflows/android.yml Debug APK دروست دەکات. APK ـی CI بۆ تاقیکردنەوەیە؛ پێش بڵاوکردنەوەی گشتی، Release signing و تاقیکردنەوەی ئامێری ڕاستەقینە پێویستە.
 
-## Android permissions
-Microphone، Camera، Location، Notifications و Accessibility تەنها بە ڕەزامەندیی ڕوونی بەکارهێنەر داوا دەکرێن. Accessibility بۆ کردارە سنووردارەکانە، نەک کۆنترۆڵی بێ‌سنووری مۆبایل.
+## ٤٨ تایبەتمەندی
+هەموو ٤٨ مۆدیولەکە لە FeatureCatalog.kt دا پلاندانراون. دانانی ناوی مۆدیول بە مانای تەواوبوونی نییە؛ هەر یەکێک پێویستی بە implementation، مۆڵەت، integration، تاقیکردنەوە و ڕێنماییی تایبەتی خۆی هەیە.
 
-## CI
-Workflow ـی GitHub Actions لە `.github/workflows/android.yml` هەیە بۆ build ـی Debug APK.
-
-## بەشداری
-هەر مۆدیولێک بە جیاوازی لەگەڵ تاقیکردنەوە و بەڵگەنامەی پێویست زیاد دەکرێت.
+## پاراستن و سنوورەکان
+- API keys و tokens لە APK و Git دەرەوە دەهێڵدرێن.
+- کامێرا، مایکڕۆفۆن، شوێن و Accessibility تەنها بە ڕەزامەندی بەکارهێنەر.
+- کردارە هەستیارەکان وەک ناردنی نامە، بڵاوکردنەوە و سڕینەوە پێویستیان بە پشتڕاستکردنەوەی ڕوون هەیە.
+- Accessibility کۆنترۆڵی بێ‌سنووری مۆبایل نییە.
+- خزمەتگوزارییەکانی Gmail و سۆشیال پێویستیان بە OAuth، API access و هەندێک جار پەسەندکردنی پلاتفۆرم هەیە.
