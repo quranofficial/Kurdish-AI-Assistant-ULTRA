@@ -41,7 +41,7 @@ object AiClient {
             )))
         val request = Request.Builder().url(url).post(payload.toString().toRequestBody(jsonType))
             .header("Accept", "application/json").build()
-        http.newCall(request).execute().use { response ->
+        return http.newCall(request).execute().use { response ->
             val body = response.body?.string().orEmpty()
             if (!response.isSuccessful) {
                 val detail = runCatching { JSONObject(body).optString("error") }.getOrNull()
