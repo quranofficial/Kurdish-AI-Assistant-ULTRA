@@ -1,13 +1,36 @@
 const MODEL = "gemini-2.5-flash";
+const WINDOW_MS = 60_000;
+const MAX_REQUESTS_PER_WINDOW = 20;
+const requestBuckets = new Map();
+
+function allowRequest(ip) {
+  const now = Date.now();
+  const current = requestBuckets.get(ip);
+  if (!current || now - current.startedAt >= WINDOW_MS) {
+    requestBuckets.set(ip, { startedAt: now, count: 1 });
+    return true;
+  }
+  if (current.count >= MAX_REQUESTS_PER_WINDOW) return false;
+  current.count += 1;
+  return true;
+}
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Content-Type-Options", "nosniff");
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Only POST is supported." });
   }
+
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return res.status(503).json({ error: "Gemini service is not configured. Add GEMINI_API_KEY to server environment variables." });
+
+  const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "unknown").split(",")[0].trim();
+  if (!allowRequest(ip)) {
+    res.setHeader("Retry-After", "60");
+    return res.status(429).json({ error: "Too many requests. Please wait one minute and try again." });
+  }
 
   const contents = req.body?.contents;
   if (!Array.isArray(contents) || contents.length === 0 || contents.length > 20) {
@@ -20,13 +43,22 @@ export default async function handler(req, res) {
   if (!normalized.length || normalized[normalized.length - 1].role !== "user") {
     return res.status(400).json({ error: "The last conversation item must be a user message." });
   }
+  const totalChars = normalized.reduce((sum, entry) => sum + entry.parts[0].text.length, 0);
+  if (totalChars > 60_000) return res.status(413).json({ error: "Conversation is too long. Start a new chat." });
 
   try {
     const upstream = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
-      { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ systemInstruction: req.body?.systemInstruction, contents: normalized,
-          generationConfig: { temperature: 0.7, maxOutputTokens: 2048 } }) }
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(25_000),
+        body: JSON.stringify({
+          systemInstruction: req.body?.systemInstruction,
+          contents: normalized,
+          generationConfig: { temperature: 0.7, maxOutputTokens: 2048 }
+        })
+      }
     );
     const payload = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
