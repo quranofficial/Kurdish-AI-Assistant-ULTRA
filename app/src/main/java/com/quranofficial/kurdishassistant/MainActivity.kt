@@ -204,7 +204,7 @@ private fun AssistantChat(modifier: Modifier = Modifier) {
             IconButton(enabled = input.isNotBlank() && !loading, onClick = {
                 val question = input.trim()
                 input = ""; error = ""
-                val history = messages.map { it.role to it.text }.filter { it.text.isNotBlank() }
+                val history = messages.drop(1).map { it.role to it.text }.filter { it.second.isNotBlank() }
                 messages.add(ChatLine("user", question)); loading = true
                 scope.launch {
                     try {
