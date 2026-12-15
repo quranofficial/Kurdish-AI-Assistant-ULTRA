@@ -250,8 +250,8 @@ private fun ModulesScreen(modifier: Modifier = Modifier) {
                         Text(feature.title, color = Color.White, fontWeight = FontWeight.SemiBold)
                         Text(feature.description, color = Muted, fontSize = 11.sp)
                     }
-                    Text(if (feature.number == 2 || feature.number == 20 || feature.number == 30) "بنەما" else "پلاندانراو",
-                        color = if (feature.number == 2 || feature.number == 20 || feature.number == 30) Cyan else Color(0xFFFFC66D), fontSize = 10.sp)
+                    Text(if (feature.number in setOf(1, 2, 9, 30)) "بەشێکی کارا" else "پلاندانراو",
+                        color = if (feature.number in setOf(1, 2, 9, 30)) Cyan else Color(0xFFFFC66D), fontSize = 10.sp)
                 }
             }
         }
