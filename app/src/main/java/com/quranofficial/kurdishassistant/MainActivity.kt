@@ -159,6 +159,19 @@ private fun AssistantChat(modifier: Modifier = Modifier) {
         val spoken = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
         if (!spoken.isNullOrBlank()) input = spoken
     }
+    val documentLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            scope.launch {
+                try {
+                    val content = withContext(Dispatchers.IO) { DocumentReader.readText(context, uri) }
+                    input = "تکایە ئەم دەقە شیکەرەوە و پوختەی بکە:\n\n$content"
+                    error = ""
+                } catch (e: Exception) {
+                    error = e.message ?: "خوێندنەوەی فایل سەرکەوتوو نەبوو."
+                }
+            }
+        }
+    }
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) {
             val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
@@ -195,6 +208,9 @@ private fun AssistantChat(modifier: Modifier = Modifier) {
         }
         if (error.isNotBlank()) Text(error, color = Color(0xFFFF9B9B), fontSize = 12.sp)
         Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { documentLauncher.launch(arrayOf("text/*", "application/json")) }, enabled = !loading) {
+                Icon(Icons.Default.AttachFile, "هاوپێچکردنی فایل", tint = Cyan)
+            }
             IconButton(onClick = { permissionLauncher.launch(Manifest.permission.RECORD_AUDIO) }, enabled = !loading) {
                 Icon(Icons.Default.Mic, "دەنگ", tint = Cyan)
             }
